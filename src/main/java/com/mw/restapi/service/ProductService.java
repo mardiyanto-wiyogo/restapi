@@ -2,6 +2,9 @@ package com.mw.restapi.service;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.mw.restapi.dto.ProductRequest;
@@ -77,5 +80,10 @@ public class ProductService {
             throw new RuntimeException("Product not found");
         }
         repository.deleteById(id);
+    }
+
+    public Page<Product> searchProducts(String keyword, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        return repository.findByNameContainingIgnoreCase(keyword, pageable);
     }
 }
