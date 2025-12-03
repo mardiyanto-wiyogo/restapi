@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import com.mw.restapi.dto.ProductRequest;
 import com.mw.restapi.dto.ProductResponse;
 import com.mw.restapi.entity.Product;
+import com.mw.restapi.exception.ProductNotFoundException;
 import com.mw.restapi.repository.ProductRepository;
 
 @Service
@@ -51,7 +52,8 @@ public class ProductService {
 
     public ProductResponse getById(long id) {
         Product p = repository.findById(id)
-            .orElseThrow(() -> new RuntimeException("Product not found"));
+            .orElseThrow(() -> new ProductNotFoundException("Product not found with id: " + id));
+        
         return new ProductResponse(
             p.getId(),
             p.getName(),
@@ -61,7 +63,7 @@ public class ProductService {
 
     public ProductResponse update(long id, ProductRequest request) {
         Product p = repository.findById(id)
-            .orElseThrow(() -> new RuntimeException("Product not found"));
+            .orElseThrow(() -> new ProductNotFoundException("Product not found with id: " + id));
 
         p.setName(request.name());
         p.setPrice(request.price());
@@ -77,7 +79,7 @@ public class ProductService {
 
     public void delete(long id) {
         if (!repository.existsById(id)) {
-            throw new RuntimeException("Product not found");
+            throw new ProductNotFoundException("Product not found with id: " + id);
         }
         repository.deleteById(id);
     }
